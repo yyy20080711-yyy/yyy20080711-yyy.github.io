@@ -331,14 +331,33 @@ body::after {
 .work-link:hover { text-shadow: 0 0 12px var(--cyan); letter-spacing: 2px; }
 
 /* ---------- 相册页 ---------- */
-.gallery-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; max-width: 1100px; margin: 0 auto; padding: 24px 24px 60px; }
-.gallery-item {
-  position: relative; border-radius: 12px; overflow: hidden; cursor: zoom-in;
-  border: 1px solid var(--border-glow); transition: all 0.5s;
+/* ---------- 竖屏瀑布流相册 ---------- */
+.gallery-masonry {
+  column-count: 3; column-gap: 18px; max-width: 1200px; margin: 0 auto; padding: 24px 24px 40px;
 }
-.gallery-item img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; transition: transform 0.5s, filter 0.5s; }
-.gallery-item:hover { box-shadow: var(--shadow-cyan); z-index: 2; transform: scale(1.02); }
-.gallery-item:hover img { transform: scale(1.12); filter: brightness(1.15) saturate(1.25); }
+.gallery-item {
+  position: relative; border-radius: 14px; overflow: hidden; cursor: zoom-in;
+  border: 1px solid var(--border-glow); transition: all 0.5s;
+  break-inside: avoid; -webkit-column-break-inside: avoid; page-break-inside: avoid;
+  margin-bottom: 18px; display: inline-block; width: 100%;
+}
+.gallery-item img {
+  width: 100%; height: auto; display: block; transition: transform 0.6s, filter 0.6s;
+}
+.gallery-item:hover { box-shadow: var(--shadow-cyan); z-index: 2; transform: scale(1.015); }
+.gallery-item:hover img { transform: scale(1.08); filter: brightness(1.12) saturate(1.2); }
+.gallery-num {
+  position: absolute; top: 10px; left: 10px; z-index: 3;
+  background: rgba(0, 2, 12, 0.7); border: 1px solid var(--border-glow);
+  border-radius: 8px; padding: 2px 10px; font-size: 12px; font-weight: 700;
+  color: var(--cyan); letter-spacing: 2px; backdrop-filter: blur(4px);
+  opacity: 0; transform: translateY(-6px); transition: all 0.4s;
+}
+.gallery-item:hover .gallery-num { opacity: 1; transform: translateY(0); }
+.gallery-end-hint {
+  text-align: center; padding: 30px 0 60px; color: var(--text-dim);
+  font-size: 14px; letter-spacing: 4px; opacity: 0.7;
+}
 .gallery-empty { text-align: center; color: var(--text-dim); padding: 60px 0; grid-column: 1 / -1; }
 
 /* ---------- 灯箱 ---------- */
@@ -641,7 +660,7 @@ textarea { resize: vertical; min-height: 120px; }
 /* ---------- 响应式 ---------- */
 @media (max-width: 768px) {
   .skills-grid, .works-grid { grid-template-columns: repeat(2, 1fr); }
-  .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+  .gallery-masonry { column-count: 2; }
   .tools-grid { grid-template-columns: 1fr; }
   .contact-grid { grid-template-columns: 1fr; }
   .video-side { grid-template-columns: 1fr; }
@@ -653,7 +672,8 @@ textarea { resize: vertical; min-height: 120px; }
   .music-stage { padding: 24px; }
 }
 @media (max-width: 480px) {
-  .skills-grid, .works-grid, .gallery-grid { grid-template-columns: 1fr; }
+  .skills-grid, .works-grid { grid-template-columns: 1fr; }
+  .gallery-masonry { column-count: 1; }
   .nav-name { display: none; }
   .mp-time { display: none; }
   .mp-info { max-width: 90px; }
