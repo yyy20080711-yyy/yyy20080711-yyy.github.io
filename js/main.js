@@ -100,6 +100,24 @@
       { title: '我们的明天', artist: '阿尧的歌单', src: prefix + 'music/我们的明天.mp3' },
       { title: '第57次取消发送', artist: '阿尧的歌单', src: prefix + 'music/第57次取消发送.mp3' }
     ];
+    /* 跨页面音乐状态持久化 */
+    var LS_KEY = 'cyber_music_state';
+    function saveMusicState() {
+      try {
+        localStorage.setItem(LS_KEY, JSON.stringify({
+          idx: idx, currentTime: audio.currentTime,
+          isPlaying: !audio.paused, volume: audio.volume,
+          ts: Date.now()
+        }));
+      } catch(e) {}
+    }
+    function loadMusicState() {
+      try {
+        var raw = localStorage.getItem(LS_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch(e) { return null; }
+    }
+
     var audio = new Audio();
     audio.preload = 'metadata';
     audio.volume = 0.8;
@@ -149,10 +167,15 @@
       toast(['顺序播放', '单曲循环', '随机播放'][mode]);
     });
     ui.collapse.addEventListener('click', function () { wrap.classList.toggle('mini'); });
-    audio.addEventListener('play', updateUI);
-    audio.addEventListener('pause', updateUI);
+    audio.addEventListener('play', function () { updateUI(); saveMusicState(); });
+    audio.addEventListener('pause', function () { updateUI(); saveMusicState(); });
     audio.addEventListener('loadedmetadata', function () {
       if (isFinite(audio.duration) && audio.duration > 0) ui.seek.max = Math.floor(audio.duration * 1000);
+      if (shouldRestore) {
+        audio.currentTime = saved.currentTime || 0;
+        if (saved.isPlaying) { audio.play().catch(function () {}); }
+        shouldRestore = false;
+      }
     });
     audio.addEventListener('timeupdate', function () {
       if (dragging) return;
@@ -177,7 +200,18 @@
       });
     });
 
-    load(0, false);
+    /* 初始化：恢复上次播放状态 */
+    var saved = loadMusicState();
+    var shouldRestore = false;
+    if (saved && (Date.now() - (saved.ts || 0) < 300000)) {
+      idx = saved.idx || 0;
+      audio.src = playlist[idx].src;
+      audio.volume = typeof saved.volume === 'number' ? saved.volume : 0.8;
+      shouldRestore = true;
+      updateUI();
+    } else {
+      load(0, false);
+    }
     return {
       audio: audio, playlist: playlist, load: load,
       play: play, pause: pause, toggle: toggle, next: next, prev: prev,
